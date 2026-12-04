@@ -11,7 +11,7 @@ const { CHARACTER_BIBLE } = require("./data/character_bible");
 const execFileAsync = promisify(execFile);
 const app = express();
 const PORT = process.env.PORT || 3456;
-const APP_VERSION = "v1.5";
+const APP_VERSION = "v1.6";
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const BUNDLED_DATA_FILE = path.join(__dirname, "data", "local_index.json");
@@ -589,24 +589,88 @@ Struktur tiap versi:
 }`;
 
   async function callGroq(key) {
-    const gResp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
-      },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        response_format: { type: "json_object" },
-        temperature: 0.92,
-        messages: [{ role: "user", content: prompt }],
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
-    const gJson = await gResp.json();
-    if (!gResp.ok) throw new Error(gJson?.error?.message || `Groq HTTP ${gResp.status}`);
-    const parsed = JSON.parse(gJson.choices[0].message.content);
-    return { providerUsed: "⚡ Groq (Llama 3.3 70B)", versions: parsed };
+    // Dynamically discover active chat models on this Groq account (100% future-proof!)
+    let candidateModels = [
+      "llama-3.3-70b-versatile",
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
+      "qwen/qwen3-32b",
+      "llama-3.1-8b-instant",
+    ];
+    try {
+      const mResp = await fetch("https://api.groq.com/openai/v1/models", {
+        headers: { Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (mResp.ok) {
+        const mJson = await mResp.json();
+        const available = (mJson.data || [])
+          .map((m) => m.id)
+          .filter(
+            (id) =>
+              id &&
+              !/whisper|tts|guard|embed|moderation|orpheus|playai|allam|safeguard|prompt/i.test(id)
+          );
+        if (available.length > 0) {
+          // Prioritize larger / stronger chat models first
+          const preferredOrder = [
+            /llama-3\.3-70b/i,
+            /llama-4/i,
+            /gpt-oss-120b/i,
+            /qwen.*32b/i,
+            /deepseek/i,
+            /kimi/i,
+            /gpt-oss-20b/i,
+            /70b/i,
+            /llama-3\.1-8b/i,
+          ];
+          const ranked = [];
+          for (const rx of preferredOrder) {
+            for (const id of available) {
+              if (rx.test(id) && !ranked.includes(id)) ranked.push(id);
+            }
+          }
+          for (const id of available) {
+            if (!ranked.includes(id)) ranked.push(id);
+          }
+          candidateModels = ranked.slice(0, 4);
+        }
+      }
+    } catch (e) {
+      console.warn("Groq model list fetch skipped:", e.message);
+    }
+
+    let lastGroqErr = null;
+    for (const modelId of candidateModels) {
+      try {
+        const gResp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${key}`,
+          },
+          body: JSON.stringify({
+            model: modelId,
+            response_format: { type: "json_object" },
+            temperature: 0.92,
+            messages: [{ role: "user", content: prompt }],
+          }),
+          signal: AbortSignal.timeout(45000),
+        });
+        const gJson = await gResp.json();
+        if (!gResp.ok) throw new Error(gJson?.error?.message || `Groq HTTP ${gResp.status}`);
+        const content = (gJson?.choices?.[0]?.message?.content || "")
+          .replace(/^```json\s*/i, "")
+          .replace(/```$/i, "")
+          .trim();
+        const parsed = JSON.parse(content);
+        return { providerUsed: `⚡ Groq (${modelId})`, versions: parsed };
+      } catch (err) {
+        lastGroqErr = `${modelId}: ${err.message}`;
+        console.warn("Groq model attempt failed:", lastGroqErr);
+      }
+    }
+    throw new Error(lastGroqErr || "Groq gagal merespons");
   }
 
   async function callGemini(key) {
