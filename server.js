@@ -582,29 +582,66 @@ Setiap versi WAJIB memiliki struktur JSON persis seperti ini:
   "v3_figuran": { ... }
 }`;
 
-    const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+    const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    const endpointsToTry = [
+      (m) => ({
+        label: `AI Studio (${m})`,
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+      }),
+      (m) => ({
+        label: `Vertex Express (${m})`,
+        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }),
+    ];
+
+    const payload = {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.9,
+      },
+    };
+
     let lastErr = null;
     for (const modelName of modelsToTry) {
-      try {
-        const response = await ai.models.generateContent({
-          model: modelName,
-          contents: prompt,
-          config: { responseMimeType: "application/json" },
-        });
-        const rawText = (response.text || "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-        const parsed = JSON.parse(rawText);
-        return res.json({
-          mode: "gemini_ai",
-          modelUsed: modelName,
-          episodeNumber: nextEpNum,
-          versions: parsed,
-        });
-      } catch (mErr) {
-        lastErr = mErr;
-        console.warn(`Gemini model ${modelName} failed:`, mErr.message);
+      for (const buildEp of endpointsToTry) {
+        const ep = buildEp(modelName);
+        try {
+          const resp = await fetch(ep.url, {
+            method: "POST",
+            headers: ep.headers,
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(45000),
+          });
+          const json = await resp.json();
+          if (!resp.ok) {
+            throw new Error(json?.error?.message || `HTTP ${resp.status}`);
+          }
+          const rawText = (json?.candidates?.[0]?.content?.parts?.[0]?.text || "")
+            .replace(/^```json\s*/i, "")
+            .replace(/```$/i, "")
+            .trim();
+          const parsed = JSON.parse(rawText);
+          return res.json({
+            mode: "gemini_ai",
+            modelUsed: ep.label,
+            episodeNumber: nextEpNum,
+            versions: parsed,
+          });
+        } catch (mErr) {
+          lastErr = `${ep.label}: ${mErr.message}`;
+          console.warn("Gemini attempt failed:", lastErr);
+        }
       }
     }
-    throw lastErr || new Error("Semua model Gemini gagal merespons");
+    throw new Error(lastErr || "Semua endpoint Gemini gagal merespons");
   } catch (err) {
     console.error("Gemini generate error:", err.message);
     const versions = buildFallback3Versions(topic.trim(), category || "Viral", nextEpNum);
@@ -612,7 +649,7 @@ Setiap versi WAJIB memiliki struktur JSON persis seperti ini:
       mode: "builtin_fallback_after_error",
       episodeNumber: nextEpNum,
       versions,
-      warning: `⚠️ Gemini API Key ditolak/error (${err.message.slice(0, 140)}). Pastikan pakai API Key dari aistudio.google.com/apikey yang berawalan "AIzaSy...".`,
+      warning: `⚠️ Gemini API error (${String(err.message).slice(0, 180)}). Sementara memakai template bawaan.`,
     });
   }
 });
