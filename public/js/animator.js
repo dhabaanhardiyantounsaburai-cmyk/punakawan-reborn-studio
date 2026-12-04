@@ -606,20 +606,25 @@ async function renderAllVideoToMp4() {
     const webmBlob = await recordingDone;
     mixCtx.close();
 
-    // Send to backend FFmpeg for standard MP4 (H.264/AAC) conversion
+    // Try backend FFmpeg for standard MP4; gracefully fall back to direct browser blob on serverless hosts
     progressBar.style.width = "88%";
-    statusDetail.textContent = "⚙️ Mengonversi ke MP4 H.264/AAC standar TikTok & YouTube Shorts (FFmpeg)...";
+    statusDetail.textContent = "⚙️ Memproses video 9:16 siap upload...";
 
-    const formData = new FormData();
-    formData.append("video", webmBlob, `${ep.id}.webm`);
-    formData.append("episodeId", ep.id);
+    try {
+      const formData = new FormData();
+      formData.append("video", webmBlob, `${ep.id}.webm`);
+      formData.append("episodeId", ep.id);
 
-    const resp = await fetch("/api/convert-to-mp4", { method: "POST", body: formData });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || "Konversi MP4 gagal");
+      const resp = await fetch("/api/convert-to-mp4", { method: "POST", body: formData });
+      const data = await resp.json();
+      if (!resp.ok || !data.mp4Url) throw new Error(data.error || "Serverless fallback");
 
-    StudioState.renderedMp4Url = data.mp4Url;
-    StudioState.renderedFilename = data.filename;
+      StudioState.renderedMp4Url = data.mp4Url;
+      StudioState.renderedFilename = data.filename;
+    } catch {
+      StudioState.renderedMp4Url = URL.createObjectURL(webmBlob);
+      StudioState.renderedFilename = `${ep.id}.webm`;
+    }
     ep.status = "rendered";
 
     progressBar.style.width = "100%";

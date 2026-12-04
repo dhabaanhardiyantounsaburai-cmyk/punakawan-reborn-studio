@@ -12,16 +12,25 @@ const execFileAsync = promisify(execFile);
 const app = express();
 const PORT = process.env.PORT || 3456;
 
-const DATA_FILE = path.join(__dirname, "data", "local_index.json");
-const UPLOADS_DIR = path.join(__dirname, "public", "uploads");
-const RENDERS_DIR = path.join(__dirname, "public", "renders");
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BUNDLED_DATA_FILE = path.join(__dirname, "data", "local_index.json");
+const DATA_FILE = IS_VERCEL ? "/tmp/punakawan_index.json" : BUNDLED_DATA_FILE;
+const UPLOADS_DIR = IS_VERCEL ? "/tmp/uploads" : path.join(__dirname, "public", "uploads");
+const RENDERS_DIR = IS_VERCEL ? "/tmp/renders" : path.join(__dirname, "public", "renders");
 
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 fs.mkdirSync(RENDERS_DIR, { recursive: true });
+if (IS_VERCEL && !fs.existsSync(DATA_FILE)) {
+  fs.copyFileSync(BUNDLED_DATA_FILE, DATA_FILE);
+}
 
 app.use(cors());
 app.use(express.json({ limit: "50mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+if (IS_VERCEL) {
+  app.use("/uploads", express.static(UPLOADS_DIR));
+  app.use("/renders", express.static(RENDERS_DIR));
+}
 
 const upload = multer({ dest: UPLOADS_DIR, limits: { fileSize: 100 * 1024 * 1024 } });
 
@@ -841,6 +850,10 @@ app.post("/api/youtube/upload", async (req, res) => {
   });
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`🎬 Punakawan Reborn Studio running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`🎬 Punakawan Reborn Studio running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
