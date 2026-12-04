@@ -100,7 +100,44 @@ body {
 
 .topbar-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.ver-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(232, 162, 56, 0.18);
+  color: var(--accent-crema);
+  border: 1px solid rgba(232, 162, 56, 0.4);
+  padding: 1px 6px;
+  border-radius: 6px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.ai-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-wood);
+  background: var(--bg-surface);
+  color: var(--text-latte);
+  white-space: nowrap;
+}
+.ai-status-pill.ok {
+  background: rgba(46, 184, 114, 0.16);
+  border-color: rgba(46, 184, 114, 0.5);
+  color: #5ce8a0;
+}
+.ai-status-pill.warn {
+  background: rgba(232, 162, 56, 0.14);
+  border-color: rgba(232, 162, 56, 0.5);
+  color: #ffd38c;
 }
 
 .stepper {

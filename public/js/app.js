@@ -452,6 +452,32 @@ function openSettingsModal() {
   document.getElementById("modal-settings").classList.remove("hidden");
 }
 
+async function refreshAiStatusPill() {
+  const pill = document.getElementById("ai-status-pill");
+  const verEl = document.getElementById("app-version-badge");
+  if (!pill) return;
+  try {
+    const resp = await fetch("/api/health");
+    const h = await resp.json();
+    if (verEl && h.version) verEl.textContent = h.version;
+    const localKey = (StudioState.settings.geminiApiKey || "").trim();
+    if (localKey) {
+      const label = localKey.startsWith("gsk_") ? "Groq" : "Gemini";
+      pill.className = "ai-status-pill ok";
+      pill.textContent = `🤖 AI: ${label} (Settings)`;
+    } else if (h.hasServerApiKey) {
+      pill.className = "ai-status-pill ok";
+      pill.textContent = `🤖 AI: ${h.keyType} (Vercel)`;
+    } else {
+      pill.className = "ai-status-pill warn";
+      pill.textContent = "⚠️ AI: Belum Ada Key";
+    }
+  } catch {
+    pill.className = "ai-status-pill warn";
+    pill.textContent = "⚠️ AI: Offline";
+  }
+}
+
 async function saveSettings() {
   const geminiKey = document.getElementById("set-gemini-key").value.trim();
   const maxVideos = Number(document.getElementById("set-max-videos").value);
@@ -471,6 +497,7 @@ async function saveSettings() {
       body: JSON.stringify({ max_videos_in_drive: maxVideos }),
     });
     document.getElementById("modal-settings").classList.add("hidden");
+    refreshAiStatusPill();
     showToast(`Pengaturan disimpan! Auto-delete MP4 diatur ke ${maxVideos} video.`);
     if (StudioState.currentPage === 1) loadDashboard();
   } catch (err) {
@@ -543,4 +570,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Initial load
   loadDashboard();
+  refreshAiStatusPill();
 });

@@ -11,6 +11,7 @@ const { CHARACTER_BIBLE } = require("./data/character_bible");
 const execFileAsync = promisify(execFile);
 const app = express();
 const PORT = process.env.PORT || 3456;
+const APP_VERSION = "v1.4";
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const BUNDLED_DATA_FILE = path.join(__dirname, "data", "local_index.json");
@@ -70,6 +71,16 @@ async function listDriveVideos(videosFolderId) {
     return [];
   }
 }
+
+// --- API: Health, Version & AI Key Status ---
+app.get("/api/health", (req, res) => {
+  const key = (process.env.GEMINI_API_KEY || "").trim();
+  res.json({
+    version: APP_VERSION,
+    hasServerApiKey: Boolean(key),
+    keyType: key ? (key.startsWith("gsk_") ? "Groq" : key.startsWith("AQ.") ? "Gemini (AQ)" : "Gemini") : "none",
+  });
+});
 
 // --- API: Character Bible & Config ---
 app.get("/api/bible", (req, res) => {
