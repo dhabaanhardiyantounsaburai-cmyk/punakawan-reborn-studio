@@ -173,7 +173,7 @@ async function fetchGoogleNewsRSS(query, category) {
   const items = [];
   const itemRegex = /<item>([\s\S]*?)<\/item>/g;
   let m;
-  while ((m = itemRegex.exec(xml)) !== null && items.length < 3) {
+  while ((m = itemRegex.exec(xml)) !== null && items.length < 8) {
     const block = m[1];
     const titleMatch = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/);
     const pubDateMatch = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
@@ -219,7 +219,7 @@ app.get("/api/trending-ideas", async (req, res) => {
     );
     for (const r of results) {
       if (r.status === "fulfilled" && r.value.length > 0) {
-        liveIdeas.push(...r.value.slice(0, 2));
+        liveIdeas.push(...r.value);
       }
     }
   } catch (err) {
@@ -227,8 +227,14 @@ app.get("/api/trending-ideas", async (req, res) => {
   }
 
   if (liveIdeas.length === 0) {
-    liveIdeas = FALLBACK_IDEAS;
+    liveIdeas = [...FALLBACK_IDEAS];
     sourceMode = "curated_fallback";
+  }
+
+  // Shuffle so clicking "Refresh Berita Hari Ini" surfaces fresh topics every time
+  for (let i = liveIdeas.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [liveIdeas[i], liveIdeas[j]] = [liveIdeas[j], liveIdeas[i]];
   }
 
   // Filter anti-duplicate against episodes_index.json
@@ -528,6 +534,7 @@ ${pastTopics || "(Belum ada episode lama)"}
 TUGAS:
 Buat naskah komedi satir Bahasa Indonesia yang LUWES, LUCU, NYELEKIT, dan NATURAL (bahasa tongkrongan warkop Indonesia: gua/lu, Truk, Reng, Gong) untuk topik:
 "${topic.trim()}" (Kategori: ${category || "Umum"}, Episode #${nextEpNum}).
+Setiap versi WAJIB berisi 9 sampai 13 baris dialog (di luar Scene 0 Bumper) agar ritme setup → kompor plin-plan → counter punchline Bagong terasa hidup seperti contoh IHSG dan Wapres di atas!
 
 WAJIB menghasilkan 3 VERSI sekaligus dalam JSON murni (tanpa markdown codefence):
 1. "v1_trio": Hanya Petruk (pembuka sok tau), Gareng (kompor plin-plan), Bagong (punchline pamungkas).
@@ -575,19 +582,29 @@ Setiap versi WAJIB memiliki struktur JSON persis seperti ini:
   "v3_figuran": { ... }
 }`;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: { responseMimeType: "application/json" },
-    });
-
-    const rawText = response.text || "";
-    const parsed = JSON.parse(rawText);
-    return res.json({
-      mode: "gemini_ai",
-      episodeNumber: nextEpNum,
-      versions: parsed,
-    });
+    const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+    let lastErr = null;
+    for (const modelName of modelsToTry) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config: { responseMimeType: "application/json" },
+        });
+        const rawText = (response.text || "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(rawText);
+        return res.json({
+          mode: "gemini_ai",
+          modelUsed: modelName,
+          episodeNumber: nextEpNum,
+          versions: parsed,
+        });
+      } catch (mErr) {
+        lastErr = mErr;
+        console.warn(`Gemini model ${modelName} failed:`, mErr.message);
+      }
+    }
+    throw lastErr || new Error("Semua model Gemini gagal merespons");
   } catch (err) {
     console.error("Gemini generate error:", err.message);
     const versions = buildFallback3Versions(topic.trim(), category || "Viral", nextEpNum);
@@ -595,7 +612,7 @@ Setiap versi WAJIB memiliki struktur JSON persis seperti ini:
       mode: "builtin_fallback_after_error",
       episodeNumber: nextEpNum,
       versions,
-      warning: `Gemini API error (${err.message}), memakai template satir bawaan.`,
+      warning: `⚠️ Gemini API Key ditolak/error (${err.message.slice(0, 140)}). Pastikan pakai API Key dari aistudio.google.com/apikey yang berawalan "AIzaSy...".`,
     });
   }
 });
