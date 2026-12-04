@@ -7,7 +7,9 @@ window.StudioState = {
   episodes: [],
   settings: {
     max_videos_in_drive: 10,
+    groqApiKey: localStorage.getItem("pr_groq_key") || "",
     geminiApiKey: localStorage.getItem("pr_gemini_key") || "",
+    primaryProvider: localStorage.getItem("pr_primary_ai") || "groq",
     youtubeToken: localStorage.getItem("pr_yt_token") || "",
   },
   bible: null,
@@ -268,7 +270,9 @@ async function generate3Versions() {
       body: JSON.stringify({
         topic,
         category,
+        groqApiKey: StudioState.settings.groqApiKey,
         geminiApiKey: StudioState.settings.geminiApiKey,
+        primaryProvider: StudioState.settings.primaryProvider,
       }),
     });
     const data = await resp.json();
@@ -281,12 +285,20 @@ async function generate3Versions() {
     StudioState.selectedVersionKey = "v1_trio";
 
     const noteEl = document.getElementById("script-gen-note");
+    const pill = document.getElementById("ai-status-pill");
     if (data.mode === "gemini_ai") {
       noteEl.className = "alert-success";
-      noteEl.textContent = `✅ Dihasilkan oleh AI (${data.modelUsed || "Gemini"}) — 3 Versi Naskah Fresh & Non-Monoton!`;
+      const failoverText = data.usedBackup
+        ? ` (Auto-Failover aktif karena utama gagal)`
+        : "";
+      noteEl.textContent = `✅ Dihasilkan oleh: ${data.providerUsed}${failoverText} — 3 Versi Naskah Fresh & Non-Monoton!`;
+      if (pill) {
+        pill.className = "ai-status-pill ok";
+        pill.textContent = `Aktif: ${data.providerUsed}`;
+      }
     } else {
       noteEl.className = "alert-warn";
-      noteEl.textContent = data.warning || data.note || "⚠️ Mode Template Bawaan (6 baris). Masukkan Gemini / Groq API Key di ⚙️ Settings.";
+      noteEl.textContent = data.warning || data.note || "⚠️ Mode Template Bawaan (6 baris). Masukkan Groq / Gemini API Key di ⚙️ Settings.";
     }
 
     document.getElementById("scripts-result-panel").classList.remove("hidden");
@@ -446,7 +458,9 @@ async function openBibleModal() {
 }
 
 function openSettingsModal() {
+  document.getElementById("set-groq-key").value = StudioState.settings.groqApiKey || "";
   document.getElementById("set-gemini-key").value = StudioState.settings.geminiApiKey || "";
+  document.getElementById("set-primary-ai").value = StudioState.settings.primaryProvider || "groq";
   document.getElementById("set-max-videos").value = String(StudioState.settings.max_videos_in_drive || 10);
   document.getElementById("set-yt-token").value = StudioState.settings.youtubeToken || "";
   document.getElementById("modal-settings").classList.remove("hidden");
@@ -460,14 +474,20 @@ async function refreshAiStatusPill() {
     const resp = await fetch("/api/health");
     const h = await resp.json();
     if (verEl && h.version) verEl.textContent = h.version;
-    const localKey = (StudioState.settings.geminiApiKey || "").trim();
-    if (localKey) {
-      const label = localKey.startsWith("gsk_") ? "Groq" : "Gemini";
+
+    const hasGroq = Boolean((StudioState.settings.groqApiKey || "").trim()) || h.hasServerGroq;
+    const hasGemini = Boolean((StudioState.settings.geminiApiKey || "").trim()) || h.hasServerGemini;
+    const prio = StudioState.settings.primaryProvider || "groq";
+
+    if (hasGroq && hasGemini) {
       pill.className = "ai-status-pill ok";
-      pill.textContent = `🤖 AI: ${label} (Settings)`;
-    } else if (h.hasServerApiKey) {
+      pill.textContent = prio === "groq" ? "⚡ Groq + ✨ Gemini (Siap)" : "✨ Gemini + ⚡ Groq (Siap)";
+    } else if (hasGroq) {
       pill.className = "ai-status-pill ok";
-      pill.textContent = `🤖 AI: ${h.keyType} (Vercel)`;
+      pill.textContent = "⚡ AI: Groq Siap";
+    } else if (hasGemini) {
+      pill.className = "ai-status-pill ok";
+      pill.textContent = "✨ AI: Gemini Siap";
     } else {
       pill.className = "ai-status-pill warn";
       pill.textContent = "⚠️ AI: Belum Ada Key";
@@ -479,15 +499,21 @@ async function refreshAiStatusPill() {
 }
 
 async function saveSettings() {
+  const groqKey = document.getElementById("set-groq-key").value.trim();
   const geminiKey = document.getElementById("set-gemini-key").value.trim();
+  const primaryProvider = document.getElementById("set-primary-ai").value;
   const maxVideos = Number(document.getElementById("set-max-videos").value);
   const ytToken = document.getElementById("set-yt-token").value.trim();
 
+  StudioState.settings.groqApiKey = groqKey;
   StudioState.settings.geminiApiKey = geminiKey;
+  StudioState.settings.primaryProvider = primaryProvider;
   StudioState.settings.max_videos_in_drive = maxVideos;
   StudioState.settings.youtubeToken = ytToken;
 
+  localStorage.setItem("pr_groq_key", groqKey);
   localStorage.setItem("pr_gemini_key", geminiKey);
+  localStorage.setItem("pr_primary_ai", primaryProvider);
   localStorage.setItem("pr_yt_token", ytToken);
 
   try {
@@ -498,7 +524,7 @@ async function saveSettings() {
     });
     document.getElementById("modal-settings").classList.add("hidden");
     refreshAiStatusPill();
-    showToast(`Pengaturan disimpan! Auto-delete MP4 diatur ke ${maxVideos} video.`);
+    showToast(`Pengaturan disimpan! Prioritas AI: ${primaryProvider === "groq" ? "⚡ Groq → Gemini" : "✨ Gemini → Groq"}.`);
     if (StudioState.currentPage === 1) loadDashboard();
   } catch (err) {
     showToast("Gagal menyimpan pengaturan: " + err.message);

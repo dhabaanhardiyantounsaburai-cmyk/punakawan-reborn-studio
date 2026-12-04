@@ -17,7 +17,7 @@
       <div class="brand" id="brand-home-btn" role="button" tabindex="0">
         <div class="brand-mark">☕</div>
         <div>
-          <div class="brand-title">PUNAKAWAN REBORN <span class="ver-badge" id="app-version-badge">v1.4</span></div>
+          <div class="brand-title">PUNAKAWAN REBORN <span class="ver-badge" id="app-version-badge">v1.5</span></div>
           <div class="brand-sub">Kedai Kopi Kyai Semar · Studio 2D</div>
         </div>
       </div>
@@ -397,9 +397,21 @@
       </div>
       <div class="settings-form">
         <div class="field">
-          <label for="set-gemini-key">🔑 Gemini API Key (Gratis dari aistudio.google.com)</label>
-          <input type="password" id="set-gemini-key" placeholder="AIzaSy... (opsional — kosongkan untuk mode template bawaan)" />
-          <small class="muted">Disimpan lokal di browser lo. Dipakai untuk generate 3 versi naskah komedi satir penuh via Gemini Free Tier.</small>
+          <label for="set-groq-key">⚡ Groq API Key (Gratis dari console.groq.com/keys — awalan gsk_...)</label>
+          <input type="password" id="set-groq-key" placeholder="gsk_... (Super cepat ~1 detik, gratis tanpa kartu)" />
+          <small class="muted">Rekomendasi utama: Llama 3.3 70B gratis, bebas error Google Cloud.</small>
+        </div>
+        <div class="field">
+          <label for="set-gemini-key">✨ Gemini API Key (Gratis dari aistudio.google.com/apikey — awalan AQ... / AIza...)</label>
+          <input type="password" id="set-gemini-key" placeholder="AQ... atau AIzaSy..." />
+          <small class="muted">Otomatis dipakai sebagai utama atau cadangan jika salah satu limit/error.</small>
+        </div>
+        <div class="field">
+          <label for="set-primary-ai">🔀 Prioritas AI Utama (Auto-Failover)</label>
+          <select id="set-primary-ai">
+            <option value="groq">⚡ Groq Dulu → Cadangan ✨ Gemini (Rekomendasi)</option>
+            <option value="gemini">✨ Gemini Dulu → Cadangan ⚡ Groq</option>
+          </select>
         </div>
         <div class="field">
           <label for="set-max-videos">🧹 Batas Auto-Delete MP4 di Google Drive</label>

@@ -11,7 +11,7 @@ const { CHARACTER_BIBLE } = require("./data/character_bible");
 const execFileAsync = promisify(execFile);
 const app = express();
 const PORT = process.env.PORT || 3456;
-const APP_VERSION = "v1.4";
+const APP_VERSION = "v1.5";
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const BUNDLED_DATA_FILE = path.join(__dirname, "data", "local_index.json");
@@ -74,11 +74,12 @@ async function listDriveVideos(videosFolderId) {
 
 // --- API: Health, Version & AI Key Status ---
 app.get("/api/health", (req, res) => {
-  const key = (process.env.GEMINI_API_KEY || "").trim();
+  const gemKey = (process.env.GEMINI_API_KEY || "").trim();
+  const groqKey = (process.env.GROQ_API_KEY || "").trim();
   res.json({
     version: APP_VERSION,
-    hasServerApiKey: Boolean(key),
-    keyType: key ? (key.startsWith("gsk_") ? "Groq" : key.startsWith("AQ.") ? "Gemini (AQ)" : "Gemini") : "none",
+    hasServerGemini: Boolean(gemKey),
+    hasServerGroq: Boolean(groqKey),
   });
 });
 
@@ -505,7 +506,7 @@ function buildFallback3Versions(topic, category, nextEpNum) {
 }
 
 app.post("/api/generate-scripts", async (req, res) => {
-  const { topic, category, geminiApiKey } = req.body || {};
+  const { topic, category, geminiApiKey, groqApiKey, primaryProvider } = req.body || {};
   if (!topic || !topic.trim()) {
     return res.status(400).json({ error: "Topik/ide cerita wajib diisi!" });
   }
@@ -517,20 +518,21 @@ app.post("/api/generate-scripts", async (req, res) => {
     .map((e) => `- EP#${e.episodeNumber}: ${e.title} (${e.topic})`)
     .join("\n");
 
-  const apiKey = (geminiApiKey || process.env.GEMINI_API_KEY || "").trim();
+  const finalGroqKey = (groqApiKey || process.env.GROQ_API_KEY || "").trim();
+  const finalGeminiKey = (geminiApiKey || process.env.GEMINI_API_KEY || "").trim();
 
-  if (!apiKey) {
+  if (!finalGroqKey && !finalGeminiKey) {
     const versions = buildFallback3Versions(topic.trim(), category || "Viral", nextEpNum);
     return res.json({
       mode: "builtin_template",
+      providerUsed: "Template Bawaan",
       episodeNumber: nextEpNum,
       versions,
-      note: "Menggunakan generator satir bawaan (masukkan Gemini API Key gratis di Settings untuk variasi AI penuh).",
+      note: "Belum ada API Key. Masukkan Groq dan/atau Gemini API Key gratis di ⚙️ Settings.",
     });
   }
 
-  try {
-    const prompt = `Kamu adalah penulis skenario komedi satir Indonesia kelas atas (level stand-up comedy & animasi satir viral) untuk serial pendek "PUNAKAWAN REBORN" di Kedai Kopi Kyai Semar (format TikTok/YouTube Shorts 40-60 detik).
+  const prompt = `Kamu adalah penulis skenario komedi satir Indonesia kelas atas (level stand-up comedy & animasi satir viral) untuk serial pendek "PUNAKAWAN REBORN" di Kedai Kopi Kyai Semar (format TikTok/YouTube Shorts 40-60 detik).
 
 CHARACTER BIBLE:
 ${JSON.stringify(CHARACTER_BIBLE.characters, null, 2)}
@@ -586,68 +588,50 @@ Struktur tiap versi:
   ]
 }`;
 
-    // Support Groq Free API key (gsk_...) automatically if user provides one
-    if (apiKey.startsWith("gsk_")) {
-      const gResp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          response_format: { type: "json_object" },
-          temperature: 0.9,
-          messages: [{ role: "user", content: prompt }],
-        }),
-        signal: AbortSignal.timeout(45000),
-      });
-      const gJson = await gResp.json();
-      if (!gResp.ok) throw new Error(gJson?.error?.message || `Groq HTTP ${gResp.status}`);
-      const parsed = JSON.parse(gJson.choices[0].message.content);
-      return res.json({
-        mode: "gemini_ai",
-        modelUsed: "Groq Llama 3.3 70B",
-        episodeNumber: nextEpNum,
-        versions: parsed,
-      });
-    }
+  async function callGroq(key) {
+    const gResp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        response_format: { type: "json_object" },
+        temperature: 0.92,
+        messages: [{ role: "user", content: prompt }],
+      }),
+      signal: AbortSignal.timeout(45000),
+    });
+    const gJson = await gResp.json();
+    if (!gResp.ok) throw new Error(gJson?.error?.message || `Groq HTTP ${gResp.status}`);
+    const parsed = JSON.parse(gJson.choices[0].message.content);
+    return { providerUsed: "⚡ Groq (Llama 3.3 70B)", versions: parsed };
+  }
 
+  async function callGemini(key) {
     const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
     const endpointsToTry = [
       (m) => ({
-        label: `AI Studio (${m})`,
-        url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
+        label: `✨ Gemini AI Studio (${m})`,
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       }),
       (m) => ({
-        label: `Vertex Express (${m})`,
-        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        headers: {
-          "Content-Type": "application/json",
-        },
+        label: `✨ Gemini Vertex (${m})`,
+        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
+        headers: { "Content-Type": "application/json" },
       }),
     ];
 
     let lastErr = null;
     for (const modelName of modelsToTry) {
-      const genConfig = {
-        responseMimeType: "application/json",
-        temperature: 0.95,
-      };
-      // Disable thinking delay on 2.5-flash so response returns in ~3 seconds instead of timing out!
-      if (modelName.includes("2.5")) {
-        genConfig.thinkingConfig = { thinkingBudget: 0 };
-      }
-
+      const genConfig = { responseMimeType: "application/json", temperature: 0.95 };
+      if (modelName.includes("2.5")) genConfig.thinkingConfig = { thinkingBudget: 0 };
       const payload = {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: genConfig,
       };
-
       for (const buildEp of endpointsToTry) {
         const ep = buildEp(modelName);
         try {
@@ -658,37 +642,56 @@ Struktur tiap versi:
             signal: AbortSignal.timeout(45000),
           });
           const json = await resp.json();
-          if (!resp.ok) {
-            throw new Error(json?.error?.message || `HTTP ${resp.status}`);
-          }
+          if (!resp.ok) throw new Error(json?.error?.message || `HTTP ${resp.status}`);
           const rawText = (json?.candidates?.[0]?.content?.parts?.[0]?.text || "")
             .replace(/^```json\s*/i, "")
             .replace(/```$/i, "")
             .trim();
-          const parsed = JSON.parse(rawText);
-          return res.json({
-            mode: "gemini_ai",
-            modelUsed: ep.label,
-            episodeNumber: nextEpNum,
-            versions: parsed,
-          });
+          return { providerUsed: ep.label, versions: JSON.parse(rawText) };
         } catch (mErr) {
           lastErr = `${ep.label}: ${mErr.message}`;
-          console.warn("Gemini attempt failed:", lastErr);
         }
       }
     }
-    throw new Error(lastErr || "Semua endpoint Gemini gagal merespons");
-  } catch (err) {
-    console.error("Gemini generate error:", err.message);
-    const versions = buildFallback3Versions(topic.trim(), category || "Viral", nextEpNum);
-    return res.json({
-      mode: "builtin_fallback_after_error",
-      episodeNumber: nextEpNum,
-      versions,
-      warning: `⚠️ AI GAGAL DIPANGGIL — Masih pakai template bawaan 6 baris! Detail error: ${String(err.message).slice(0, 220)}`,
-    });
+    throw new Error(lastErr || "Gemini gagal merespons");
   }
+
+  // Build ordered provider attempt queue (Primary → Backup Failover)
+  const queue = [];
+  if (primaryProvider === "gemini") {
+    if (finalGeminiKey) queue.push({ name: "Gemini", fn: () => callGemini(finalGeminiKey) });
+    if (finalGroqKey) queue.push({ name: "Groq", fn: () => callGroq(finalGroqKey) });
+  } else {
+    if (finalGroqKey) queue.push({ name: "Groq", fn: () => callGroq(finalGroqKey) });
+    if (finalGeminiKey) queue.push({ name: "Gemini", fn: () => callGemini(finalGeminiKey) });
+  }
+
+  const errors = [];
+  for (let i = 0; i < queue.length; i++) {
+    try {
+      const result = await queue[i].fn();
+      return res.json({
+        mode: "gemini_ai",
+        providerUsed: result.providerUsed,
+        usedBackup: i > 0,
+        failedPrimary: i > 0 ? errors[0] : null,
+        episodeNumber: nextEpNum,
+        versions: result.versions,
+      });
+    } catch (err) {
+      errors.push(`${queue[i].name}: ${err.message}`);
+      console.warn(`Provider ${queue[i].name} failed, trying backup...`, err.message);
+    }
+  }
+
+  const versions = buildFallback3Versions(topic.trim(), category || "Viral", nextEpNum);
+  return res.json({
+    mode: "builtin_fallback_after_error",
+    providerUsed: "Template Bawaan",
+    episodeNumber: nextEpNum,
+    versions,
+    warning: `⚠️ Semua AI gagal (${errors.join(" | ").slice(0, 240)}). Sementara memakai template bawaan 6 baris.`,
+  });
 });
 
 // --- API: Scene Image Generation (Free Pollinations.ai or Studio Asset) & Upload ---
