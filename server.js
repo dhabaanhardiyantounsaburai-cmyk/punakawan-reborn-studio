@@ -11,7 +11,7 @@ const { CHARACTER_BIBLE } = require("./data/character_bible");
 const execFileAsync = promisify(execFile);
 const app = express();
 const PORT = process.env.PORT || 3456;
-const APP_VERSION = "v1.7";
+const APP_VERSION = "v1.8";
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const BUNDLED_DATA_FILE = path.join(__dirname, "data", "local_index.json");
@@ -532,110 +532,165 @@ app.post("/api/generate-scripts", async (req, res) => {
     });
   }
 
-  function buildVersionPrompt(verKey) {
+  function buildComedyDraftPrompt(verKey) {
     const versionSpec = {
       v1_trio: {
         label: "Versi 1 — Trio Warkop (Petruk, Gareng, Bagong)",
-        cast: "HANYA Petruk, Gareng, dan Bagong (JANGAN masukkan Semar atau Figuran).",
-        ending: "Ditutup oleh PUNCHLINE SKAKMAT dari Bagong di baris terakhir yang langsung membungkam kesombongan Petruk sesuai topik.",
+        cast: "HANYA Petruk, Gareng, dan Bagong.",
+        ending: "Ditutup oleh PUNCHLINE SKAKMAT dari Bagong di baris terakhir yang menyindir ironi topik ini dan langsung membungkam Petruk.",
       },
       v2_semar: {
         label: "Versi 2 — Isu Sensitif (+ Kyai Semar)",
-        cast: "Petruk, Gareng, Bagong, dan Kyai Semar (Semar HANYA muncul di baris paling akhir).",
-        ending: "Setelah Bagong kasih sindiran realita di baris kedua terakhir, Kyai Semar menutup di baris terakhir dengan 1 nasihat bijak yang tenang tapi penuh sindiran satir tajam.",
+        cast: "Petruk, Gareng, Bagong, lalu Kyai Semar HANYA di baris paling terakhir.",
+        ending: "Setelah Bagong kasih sindiran realita rakyat kecil, Kyai Semar menutup di baris terakhir dengan 1 kalimat bijak-satir yang tenang tapi menohok.",
       },
       v3_figuran: {
         label: "Versi 3 — Special Guest (+ Figuran)",
-        cast: "Petruk, Gareng, Bagong, ditambah 1 karakter Figuran (misal cewek pelanggan warkop / pelanggan ojol / warga sekitar yang bikin Petruk makin sok keren/caper).",
-        ending: "Petruk sok pamer di depan Figuran soal topik ini, Gareng ikut komporin, lalu Bagong kasih punchline skakmat yang bikin Petruk malu di depan Figuran.",
+        cast: "Petruk, Gareng, Bagong, dan 1 Figuran (misal cewek pelanggan warkop / ibu-ibu warga).",
+        ending: "Petruk caper & sok pinter di depan Figuran, Gareng ikut kompor, lalu Bagong kasih punchline skakmat yang bikin Petruk malu di depan Figuran.",
       },
     }[verKey];
 
-    return `Kamu adalah penulis skenario komedi satir Indonesia profesional untuk serial pendek "PUNAKAWAN REBORN" di Kedai Kopi Kyai Semar (format TikTok/YouTube Shorts).
+    return `Kamu adalah KOMIKA & PENULIS SKENARIO KOMEDI SATIR INDONESIA (gaya Stand Up Comedy Indonesia, Warkop DKI, dan obrolan warkop asli Jakarta/Jawa).
 
-TOPIK UTAMA EPISODE #${nextEpNum} (Kategori: ${category || "Umum"}):
-"${topic.trim()}"
+TOPIK BERITA: "${topic.trim()}" (Kategori: ${category || "Umum"})
+FORMAT: ${versionSpec.label}
+PEMERAN: ${versionSpec.cast}
+PENUTUP: ${versionSpec.ending}
 
-VERSI YANG HARUS DITULIS SEKARANG:
-- ${versionSpec.label}
-- Pemeran: ${versionSpec.cast}
-- Penutup: ${versionSpec.ending}
+KARAKTER:
+- Petruk: Konten kreator sok pintar, suka bikin teori ngawur dengan percaya diri tinggi, suka ngeremehin Bagong.
+- Gareng: Pegawai honorer yang rajin baca berita tapi PLIN-PLAN parah (baris pertama ngingetin hati-hati, begitu Petruk kasih alasan konyol, Gareng langsung berubah pikiran mendukung 100%).
+- Bagong: Driver Ojol kalem, bicara pendek-pendek tapi cerdas, pakai logika rakyat kecil sehari-hari untuk MEN-SKAKMAT omongan halu Petruk.
+- Semar (khusus Versi 2): Pemilik warkop, bijak, kalimatnya singkat, dalam, dan satir.
+- Figuran (khusus Versi 3): Pelanggan warkop yang ikut mancing obrolan.
 
-KARAKTER WAJIB:
-- Petruk: Konten kreator sok tahu, nyebelin, suka halu/lebay, merasa paling paham, suka meremehkan Bagong.
-- Gareng: Pegawai honorer melek sosmed/teknologi tapi SUPER PLIN-PLAN (awalnya ngingetin hati-hati/ragu, begitu Petruk ngomong lebay langsung balik arah dukung Petruk).
-- Bagong: Driver Ojol santai, irit bicara, tapi sekali bicara kalimatnya cerdas, membumi, dan langsung men-skakmat Petruk pakai realita hidup yang NYAMBUNG ke topik "${topic.trim()}".
-- Semar: Pemilik warkop bijak, tenang, nasihatnya tajam dan satir (hanya untuk Versi 2).
-- Figuran: Karakter tamu pemanis cerita (hanya untuk Versi 3).
+STANDAR KUALITAS KOMEDI WAJIB (BACA BAIK-BAIK!):
+1. CARI IRONI NYATANYA DULU! Komedi satir lucu karena kontras antara *omongan manis/teori sok pinter* vs *kenyataan pahit rakyat kecil*.
+   Contoh gaya satir tajam: kalau bahas program makan gratis yang dikorupsi → sindir kontrasnya: *"katanya buat gizi anak sekolah, tapi yang makin gendut malah dompet panitianya"*.
+2. BAHASA INDONESIA ASLI 100% NATURAL! Pakai gaya ngobrol warkop sehari-hari (gua/lu, Truk, Reng, Gong, "elah", "seriusan lu?", "lah kok malah...").
+   DILARANG KERAS bahasa kaku terjemahan Inggris seperti "buat diri", "korupsi-plus", atau istilah ngarang yang tidak dipakai orang Indonesia!
+3. WAJIB GANTIAN PEMBICARA tiap baris (jangan ada karakter yang ngomong 2 baris berturut-turut) dan setiap baris WAJIB langsung membalas kalimat sebelumnya!
+4. PANJANG: Tulis tepat 8 sampai 10 baris dialog singkat (masing-masing 1–2 kalimat biar enak didubbing).
+5. DILARANG mengulang joke "bayarin kopi/gorengan" atau "utang cepek". Punchline Bagong harus 100% relevan ke topik "${topic.trim()}".
 
-CONTOH RITME & GAYA BAHASA YANG BENAR (JANGAN COPY TOPK/JOKE-NYA, TIRU RITME NYAMBUNGNYA SAJA):
-Petruk: "Lu orang pada tau gak IHSG lagi turun nih bro. Kesempatan emas nih gua borong saham, mumpung murah."
-Gareng: "Eh bener banget Truk, tapi ati-ati loh, jangan saham gorengan yang lu beli."
-Petruk: "Tenang aja Reng, gua udah belajar saham langsung dari Warren Buffett sebelum Indonesia merdeka!"
-Gareng: "Eh seriusan Truk? Kalo gitu gua dukung deh, nanti gua ikut investasi!"
-Petruk: "Bagong mana ngerti ginian Reng, taunya cuma gorengan doang. Hahaha!"
-Bagong: "Gua emang gak paham saham, Truk. Tapi sebelum lu borong 100 juta, balikin dulu utang cepek lu kemaren."
+Tulis langsung dalam format teks naskah murni seperti ini (tanpa penjelasan lain):
+JUDUL_CLICKBAIT: ...
+BUMPER_HOOK: ... (maksimal 6 kata HURUF KAPITAL)
+RINGKASAN: ...
+DIALOG:
+Petruk (smug): ...
+Gareng (worried): ...
+Petruk (bragging): ...
+Gareng (excited): ...
+...`;
+  }
 
-ATURAN KERAS WAJIB DIPATUHI (JIKA DILANGGAR = GAGAL):
-1. NYAMBUNG 100% ANTAR BARIS: Setiap baris dialog WAJIB membalas langsung kalimat baris sebelumnya! Dilarang loncat topik atau kalimat acak yang tidak nyambung.
-2. BAHASA INDONESIA NATURAL WARKOP: Pakai bahasa santai Indonesia sehari-hari (gua/lu, Truk, Reng, Gong). Dilarang kaku seperti terjemahan Inggris!
-3. DILARANG KERAS mengulang joke lama "bayarin kopi/gorengan" atau "utang cepek"! Buat punchline Bagong yang 100% BARU dan langsung menyindir topik "${topic.trim()}"!
-4. ALUR 4 BABAK (TOTAL 8 sampai 10 BARIS DIALOG, di luar Scene 0 Bumper):
-   - Babak 1 (Baris 1-2): Pembuka natural bahas topik "${topic.trim()}".
-   - Babak 2 (Baris 3-5): Gareng ragu/ngingetin → Petruk jawab makin halu/lebay → Gareng plin-plan langsung dukung Petruk.
-   - Babak 3 (Baris 6-7): Petruk (& Gareng) meremehkan Bagong.
-   - Babak 4 (Baris 8-10): Bagong balas dengan punchline skakmat yang telak & nyambung ke topik! (${verKey === "v2_semar" ? "Lalu Semar tutup di baris terakhir." : ""})
+  function parseDraftToVersionObj(verKey, rawDraft) {
+    const labelMap = {
+      v1_trio: "Versi 1 — Trio Warkop (Petruk, Gareng, Bagong)",
+      v2_semar: "Versi 2 — Isu Sensitif (+ Kyai Semar)",
+      v3_figuran: "Versi 3 — Special Guest (+ Figuran)",
+    };
+    // Strip any <think>...</think> blocks from reasoning models like Qwen3
+    const cleaned = String(rawDraft || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
 
-DAFTAR EPISODE LAMA (JANGAN ULANGI):
-${pastTopics || "(Belum ada)"}
+    const titleMatch = cleaned.match(/JUDUL_CLICKBAIT\s*:\s*(.+)/i);
+    const hookMatch = cleaned.match(/BUMPER_HOOK\s*:\s*(.+)/i);
+    const sumMatch = cleaned.match(/RINGKASAN\s*:\s*(.+)/i);
 
-KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
-{
-  "label": "${versionSpec.label}",
-  "title": "Judul clickbait menarik dalam Bahasa Indonesia",
-  "bumperHook": "TEKS HOOK SINGKAT MAX 6 KATA KAPITAL",
-  "summary": "Ringkasan 1 kalimat yang jelas",
-  "seo": {
-    "title": "Judul YouTube Shorts clickbait + #Shorts",
-    "description": "Deskripsi singkat YouTube siap upload dalam Bahasa Indonesia",
-    "hashtags": ["#Shorts", "#PunakawanReborn", "#KomediSatir", "#KedaiKopiKyaiSemar"]
-  },
-  "scenes": [
-    {
-      "sceneNumber": 0,
-      "type": "bumper",
-      "speaker": "Narrator",
-      "emotion": "excited",
-      "text": "EPISODE #${String(nextEpNum).padStart(2, "0")} — TEKS HOOK",
-      "background": "/assets/backgrounds/kedai_kopi_full_cast.jpg",
-      "imagePrompt": "2D cartoon bumper Kedai Kopi Kyai Semar",
-      "camera": "zoom_in",
-      "duration": 2.0
-    },
-    {
-      "sceneNumber": 1,
-      "type": "dialog",
-      "speaker": "Petruk",
-      "emotion": "smug",
-      "text": "Dialog baris 1...",
-      "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
-      "imagePrompt": "2D cartoon scene description",
-      "camera": "focus_speaker",
-      "duration": 4.2
+    const title = (titleMatch ? titleMatch[1] : `${topic.trim()} — Satir Punakawan`).replace(/^["']|["']$/g, "").trim();
+    const bumperHook = (hookMatch ? hookMatch[1] : title.slice(0, 35)).replace(/^["']|["']$/g, "").toUpperCase().trim();
+    const summary = (sumMatch ? sumMatch[1] : `Obrolan satir Kedai Kopi Kyai Semar soal ${topic.trim()}.`).trim();
+
+    const scenes = [
+      {
+        sceneNumber: 0,
+        type: "bumper",
+        speaker: "Narrator",
+        emotion: "excited",
+        text: `EPISODE #${String(nextEpNum).padStart(2, "0")} — ${bumperHook}`,
+        background: "/assets/backgrounds/kedai_kopi_full_cast.jpg",
+        imagePrompt: `2D cartoon bumper Kedai Kopi Kyai Semar dengan judul clickbait "${bumperHook}"`,
+        camera: "zoom_in",
+        duration: 2.0,
+      },
+    ];
+
+    const lines = cleaned.split(/\r?\n/);
+    const validSpeakers = ["Petruk", "Gareng", "Bagong", "Semar", "Figuran"];
+    const validEmotions = ["smug", "bragging", "mocking", "worried", "excited", "deadpan", "wise", "cheerful", "panicked"];
+
+    let sceneNo = 1;
+    for (const line of lines) {
+      const m = line.match(/^\s*(?:\d+[\.\)]\s*)?\*{0,2}(Petruk|Gareng|Bagong|Semar|Figuran)\*{0,2}\s*(?:\(([^)]+)\))?\s*:\s*(.+)$/i);
+      if (!m) continue;
+      const rawSpeaker = m[1];
+      const speaker = validSpeakers.find((s) => s.toLowerCase() === rawSpeaker.toLowerCase()) || "Petruk";
+      let emotion = (m[2] || "").toLowerCase().trim();
+      if (!validEmotions.includes(emotion)) {
+        emotion =
+          speaker === "Bagong"
+            ? "deadpan"
+            : speaker === "Semar"
+            ? "wise"
+            : speaker === "Gareng"
+            ? "worried"
+            : "smug";
+      }
+      const text = m[3].replace(/^["']|["']$/g, "").trim();
+      if (!text) continue;
+
+      const isPunchline = speaker === "Bagong" && sceneNo >= 6;
+      const camera =
+        isPunchline
+          ? "punchline_shake"
+          : speaker === "Semar"
+          ? "zoom_in"
+          : sceneNo % 4 === 0
+          ? "wide_warkop"
+          : "focus_speaker";
+
+      scenes.push({
+        sceneNumber: sceneNo,
+        type: "dialog",
+        speaker,
+        emotion,
+        text,
+        background: "/assets/backgrounds/kedai_kopi_semar.jpg",
+        imagePrompt: `2D cartoon ${speaker} (${emotion}) di Kedai Kopi Kyai Semar membahas "${topic.trim()}"`,
+        camera,
+        duration: Number(Math.max(2.6, Math.min(7.5, text.split(/\s+/).length * 0.34 + 1.0)).toFixed(1)),
+      });
+      sceneNo++;
     }
-  ]
-}`;
+
+    if (scenes.length < 4) {
+      throw new Error("Format dialog AI terlalu pendek/tidak terbaca");
+    }
+
+    return {
+      label: labelMap[verKey],
+      title,
+      bumperHook,
+      summary,
+      seo: {
+        title: `${title.slice(0, 88)} #Shorts`,
+        description: `${summary}\n\nObrolan komedi satir di Kedai Kopi Kyai Semar! Tonton sampai punchline Bagong di akhir!\n\n#Shorts #PunakawanReborn #KomediSatir #KedaiKopiKyaiSemar`,
+        hashtags: ["#Shorts", "#PunakawanReborn", "#KomediSatir", "#KedaiKopiKyaiSemar", `#${(category || "Viral").replace(/\s+/g, "")}`],
+      },
+      scenes,
+    };
   }
 
   async function discoverGroqModels(key) {
     let candidateModels = [
+      "moonshotai/kimi-k2-instruct",
       "meta-llama/llama-4-maverick-17b-128e-instruct",
-      "meta-llama/llama-4-scout-17b-16e-instruct",
       "qwen/qwen3-32b",
-      "openai/gpt-oss-120b",
+      "meta-llama/llama-4-scout-17b-16e-instruct",
       "llama-3.3-70b-versatile",
-      "openai/gpt-oss-20b",
-      "llama-3.1-8b-instant",
+      "openai/gpt-oss-120b",
     ];
     try {
       const mResp = await fetch("https://api.groq.com/openai/v1/models", {
@@ -652,16 +707,16 @@ KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
               !/whisper|tts|guard|embed|moderation|orpheus|playai|allam|safeguard|prompt|compound/i.test(id)
           );
         if (available.length > 0) {
+          // Prioritize models with the strongest natural Indonesian comedy fluency (demote gpt-oss!)
           const preferredOrder = [
-            /llama-4-maverick/i,
-            /gpt-oss-120b/i,
             /kimi-k2/i,
-            /llama-3\.3-70b/i,
+            /llama-4-maverick/i,
             /qwen.*32b/i,
             /llama-4-scout/i,
+            /llama-3\.3-70b/i,
             /deepseek/i,
             /70b/i,
-            /gpt-oss-20b/i,
+            /gpt-oss-120b/i,
             /llama-3\.1-8b/i,
           ];
           const ranked = [];
@@ -673,7 +728,7 @@ KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
           for (const id of available) {
             if (!ranked.includes(id)) ranked.push(id);
           }
-          candidateModels = ranked.slice(0, 4);
+          candidateModels = ranked.slice(0, 5);
         }
       }
     } catch (e) {
@@ -682,7 +737,7 @@ KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
     return candidateModels;
   }
 
-  async function callGroqSingle(key, modelId, promptText) {
+  async function callGroqSingle(key, modelId, verKey) {
     const gResp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -691,26 +746,22 @@ KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
       },
       body: JSON.stringify({
         model: modelId,
-        response_format: { type: "json_object" },
-        temperature: 0.65,
+        temperature: 0.72,
         messages: [
           {
             role: "system",
             content:
-              "Kamu penulis skenario komedi satir Indonesia yang sangat fasih berbahasa Indonesia sehari-hari. Setiap dialog wajib logis, nyambung antar baris, lucu, dan format JSON valid.",
+              "Kamu komika & penulis komedi satir Indonesia asli. Tulis dialog warkop yang benar-benar natural, lucu, nyambung antar baris, dan bebas bahasa terjemahan kaku.",
           },
-          { role: "user", content: promptText },
+          { role: "user", content: buildComedyDraftPrompt(verKey) },
         ],
       }),
       signal: AbortSignal.timeout(45000),
     });
     const gJson = await gResp.json();
     if (!gResp.ok) throw new Error(gJson?.error?.message || `Groq HTTP ${gResp.status}`);
-    const content = (gJson?.choices?.[0]?.message?.content || "")
-      .replace(/^```json\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
-    return JSON.parse(content);
+    const content = gJson?.choices?.[0]?.message?.content || "";
+    return parseDraftToVersionObj(verKey, content);
   }
 
   async function callGroq(key) {
@@ -718,11 +769,10 @@ KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
     let lastGroqErr = null;
     for (const modelId of candidateModels) {
       try {
-        // Run 3 focused parallel calls (1 per version) so dialogue coherence is 10x sharper!
         const [v1, v2, v3] = await Promise.all([
-          callGroqSingle(key, modelId, buildVersionPrompt("v1_trio")),
-          callGroqSingle(key, modelId, buildVersionPrompt("v2_semar")),
-          callGroqSingle(key, modelId, buildVersionPrompt("v3_figuran")),
+          callGroqSingle(key, modelId, "v1_trio"),
+          callGroqSingle(key, modelId, "v2_semar"),
+          callGroqSingle(key, modelId, "v3_figuran"),
         ]);
         return {
           providerUsed: `⚡ Groq (${modelId})`,
@@ -736,23 +786,20 @@ KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
     throw new Error(lastGroqErr || "Groq gagal merespons");
   }
 
-  async function callGeminiSingle(ep, genConfig, promptText) {
+  async function callGeminiSingle(ep, genConfig, verKey) {
     const resp = await fetch(ep.url, {
       method: "POST",
       headers: ep.headers,
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: promptText }] }],
+        contents: [{ role: "user", parts: [{ text: buildComedyDraftPrompt(verKey) }] }],
         generationConfig: genConfig,
       }),
       signal: AbortSignal.timeout(45000),
     });
     const json = await resp.json();
     if (!resp.ok) throw new Error(json?.error?.message || `HTTP ${resp.status}`);
-    const rawText = (json?.candidates?.[0]?.content?.parts?.[0]?.text || "")
-      .replace(/^```json\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
-    return JSON.parse(rawText);
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    return parseDraftToVersionObj(verKey, rawText);
   }
 
   async function callGemini(key) {
@@ -772,15 +819,15 @@ KELUARKAN HANYA 1 OBJEK JSON MURNI (tanpa markdown, tanpa teks tambahan):
 
     let lastErr = null;
     for (const modelName of modelsToTry) {
-      const genConfig = { responseMimeType: "application/json", temperature: 0.68 };
+      const genConfig = { temperature: 0.72 };
       if (modelName.includes("2.5")) genConfig.thinkingConfig = { thinkingBudget: 0 };
       for (const buildEp of endpointsToTry) {
         const ep = buildEp(modelName);
         try {
           const [v1, v2, v3] = await Promise.all([
-            callGeminiSingle(ep, genConfig, buildVersionPrompt("v1_trio")),
-            callGeminiSingle(ep, genConfig, buildVersionPrompt("v2_semar")),
-            callGeminiSingle(ep, genConfig, buildVersionPrompt("v3_figuran")),
+            callGeminiSingle(ep, genConfig, "v1_trio"),
+            callGeminiSingle(ep, genConfig, "v2_semar"),
+            callGeminiSingle(ep, genConfig, "v3_figuran"),
           ]);
           return {
             providerUsed: ep.label,
