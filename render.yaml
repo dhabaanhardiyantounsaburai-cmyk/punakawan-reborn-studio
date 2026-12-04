@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: punakawan-reborn-studio
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "3456"
+      - key: GEMINI_API_KEY
+        sync: false

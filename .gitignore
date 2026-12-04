@@ -1,0 +1,8 @@
+node_modules/
+public/uploads/*
+!public/uploads/.gitkeep
+public/renders/*
+!public/renders/.gitkeep
+public/assets/raw/
+.env
+*.log

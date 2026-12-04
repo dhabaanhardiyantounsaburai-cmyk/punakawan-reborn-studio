@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Punakawan Reborn Studio — AI Director & 2D Satire Video Maker</title>
+  <meta name="description" content="Studio asisten sutradara 2D komedi satir Punakawan Reborn: Ide viral anti-duplikat, 3 versi naskah, dubbing auto-split, animasi 2D lip-sync, render MP4 9:16, auto-sync Google Drive & YouTube Shorts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <!-- Top Studio Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brand-home-btn" role="button" tabindex="0">
+        <div class="brand-mark">☕</div>
+        <div>
+          <div class="brand-title">PUNAKAWAN REBORN</div>
+          <div class="brand-sub">Kedai Kopi Kyai Semar · Studio 2D</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-icon" id="btn-open-bible" title="Character Bible & Aset">🎭 <span class="hide-sm">Karakter</span></button>
+        <button class="btn-icon" id="btn-open-settings" title="Pengaturan API, Drive & YouTube">⚙️ <span class="hide-sm">Settings</span></button>
+      </div>
+    </div>
+
+    <!-- 6-Page Progress Stepper -->
+    <nav class="stepper" aria-label="Alur Produksi 6 Halaman">
+      <button class="step-pill active" data-page="1"><span class="step-num">1</span><span class="step-label">Arsip</span></button>
+      <button class="step-pill" data-page="2"><span class="step-num">2</span><span class="step-label">Ide & Naskah</span></button>
+      <button class="step-pill" data-page="3"><span class="step-num">3</span><span class="step-label">Dubbing</span></button>
+      <button class="step-pill" data-page="4"><span class="step-num">4</span><span class="step-label">Image Scene</span></button>
+      <button class="step-pill" data-page="5"><span class="step-num">5</span><span class="step-label">Animasi</span></button>
+      <button class="step-pill" data-page="6"><span class="step-num">6</span><span class="step-label">Publish</span></button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ===================================================== -->
+    <!-- HALAMAN 1: DASHBOARD & ARSIP EPISODE (GOOGLE DRIVE)   -->
+    <!-- ===================================================== -->
+    <section id="page-1" class="page active">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <h1>Studio Asisten Sutradara</h1>
+          <p>Kelola arsip episode <strong>PUNAKAWAN REBORN</strong> anti-duplikat, sinkron otomatis ke Google Drive, dan publish langsung ke YouTube Shorts.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" id="btn-new-episode">+ Buat Episode Baru</button>
+            <a class="btn btn-secondary" id="link-drive-folder" href="https://drive.google.com/drive/folders/1DORhNVcvtmQKUkc4b16B1rlJm5pcvx6-" target="_blank" rel="noopener">☁️ Buka Folder Drive</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="/assets/backgrounds/kedai_kopi_full_cast.jpg" alt="Kedai Kopi Kyai Semar Cast" />
+        </div>
+      </div>
+
+      <!-- Storage & Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-label">Total Episode Diarsipkan</div>
+          <div class="stat-val" id="stat-total-ep">0</div>
+          <div class="stat-hint">Judul & naskah tersimpan permanen (anti-duplikat)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Sudah Upload YouTube</div>
+          <div class="stat-val text-green" id="stat-yt-count">0</div>
+          <div class="stat-hint">Terintegrasi status publish</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Auto-Delete MP4 di Drive</div>
+          <div class="stat-val"><span id="stat-drive-mp4">0</span> / <span id="stat-max-mp4">10</span> <span class="stat-unit">MP4</span></div>
+          <div class="progress-track"><div class="progress-fill" id="drive-quota-bar" style="width: 0%"></div></div>
+          <div class="stat-hint">MP4 terlama otomatis dihapus saat melebihi batas; naskah tetap aman.</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>📚 Riwayat Episode & Status Produksi</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh-episodes">🔄 Sinkron Drive</button>
+      </div>
+      <div id="episodes-list" class="episodes-grid"></div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- HALAMAN 2: IDE VIRAL HARI INI & 3 VERSI NASKAH        -->
+    <!-- ===================================================== -->
+    <section id="page-2" class="page">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">LANGKAH 1 DARI 5</span>
+          <h2>Writer's Room — Ide Viral & 3 Versi Naskah</h2>
+        </div>
+      </div>
+
+      <!-- Trending Ideas Card -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>🔥 Rekomendasi Ide Viral & Berita Hari Ini</h3>
+            <p class="muted">Politik, Ekonomi, Keamanan, Internasional & Viral Indonesia — otomatis disaring lawan arsip Drive agar tidak duplikat.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-fetch-trending">🔄 Refresh Berita Hari Ini</button>
+        </div>
+        <div id="trending-ideas-list" class="ideas-grid">
+          <div class="empty-inline">Klik "Refresh Berita Hari Ini" untuk memuat isu terbaru...</div>
+        </div>
+      </div>
+
+      <!-- Manual / Selected Topic Input -->
+      <div class="panel">
+        <h3>✍️ Tulis atau Modifikasi Ide Cerita</h3>
+        <div class="form-row">
+          <div class="field grow">
+            <label for="input-topic">Topik / Premis Satir</label>
+            <input type="text" id="input-topic" placeholder="Contoh: Harga beras naik, aturan parkir liar, wacana kebijakan baru..." />
+          </div>
+          <div class="field">
+            <label for="input-category">Kategori</label>
+            <select id="input-category">
+              <option value="Ekonomi">Ekonomi</option>
+              <option value="Politik">Politik</option>
+              <option value="Viral">Viral</option>
+              <option value="Keamanan">Keamanan</option>
+              <option value="Internasional">Internasional</option>
+              <option value="Teknologi">Teknologi</option>
+            </select>
+          </div>
+        </div>
+        <div id="duplicate-warning" class="alert-warn hidden"></div>
+        <div class="actions-right">
+          <button class="btn btn-primary btn-lg" id="btn-generate-scripts">✨ Generate 3 Versi Naskah Sekaligus</button>
+        </div>
+      </div>
+
+      <!-- 3-Version Script Output -->
+      <div id="scripts-result-panel" class="panel hidden">
+        <div class="panel-head">
+          <div>
+            <h3>📜 Pilih & Edit Versi Naskah</h3>
+            <p class="muted" id="script-gen-note">Bandingkan 3 versi di bawah, pilih yang paling pecah, lalu edit dialog jika perlu.</p>
+          </div>
+        </div>
+
+        <div class="version-tabs">
+          <button class="vtab active" data-version="v1_trio">👥 Versi 1: Trio Warkop</button>
+          <button class="vtab" data-version="v2_semar">👳 Versi 2: + Kyai Semar</button>
+          <button class="vtab" data-version="v3_figuran">✨ Versi 3: + Figuran</button>
+        </div>
+
+        <!-- Bumper & YouTube Clickbait Box -->
+        <div class="bumper-seo-box">
+          <div class="field">
+            <label for="edit-bumper-hook">⚡ Bumper Awal Clickbait (Scene 0 — 2 detik pertama)</label>
+            <input type="text" id="edit-bumper-hook" />
+          </div>
+          <div class="field">
+            <label for="edit-yt-title">📺 Judul Clickbait YouTube Shorts (Auto-Fill)</label>
+            <input type="text" id="edit-yt-title" />
+          </div>
+          <div class="field">
+            <label for="edit-yt-desc">📝 Deskripsi & Hashtag YouTube (Auto-Fill)</label>
+            <textarea id="edit-yt-desc" rows="3"></textarea>
+          </div>
+        </div>
+
+        <!-- Editable Dialogue Lines -->
+        <div class="section-subhead">
+          <h4>💬 Dialog Naskah (<span id="dialog-count">0</span> Baris)</h4>
+          <button class="btn btn-ghost btn-sm" id="btn-add-dialog-line">+ Tambah Baris</button>
+        </div>
+        <div id="script-lines-editor" class="script-lines"></div>
+
+        <div class="sticky-footer-bar">
+          <button class="btn btn-secondary" data-goto="1">← Kembali</button>
+          <button class="btn btn-primary btn-lg" id="btn-save-script-next">Simpan & Lanjut ke Dubbing →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- HALAMAN 3: DUBBING STUDIO (1 FILE PENUH / PER BARIS)  -->
+    <!-- ===================================================== -->
+    <section id="page-3" class="page">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">LANGKAH 2 DARI 5</span>
+          <h2>Dubbing & Auto-Sync Studio</h2>
+        </div>
+        <div class="duration-pill">⏱️ Total Durasi: <strong id="total-dub-duration">0.0s</strong></div>
+      </div>
+
+      <!-- Full Audio Auto-Splitter -->
+      <div class="panel highlight-panel">
+        <div class="panel-head">
+          <div>
+            <h3>🎙️ Upload 1 File Dubbing Penuh (Auto-Split Otomatis!)</h3>
+            <p class="muted">Rekam semua dialog dalam 1 file audio (beri jeda diam ~0.5 detik antar baris). Sistem otomatis mendeteksi jeda dan memecahnya ke setiap baris dialog!</p>
+          </div>
+        </div>
+        <div class="full-audio-controls">
+          <label class="btn btn-primary file-btn">
+            📁 Pilih File Audio Penuh (MP3/WAV/M4A)
+            <input type="file" id="input-full-audio" accept="audio/*" hidden />
+          </label>
+          <div class="sensitivity-control">
+            <label for="silence-threshold">Sensitivitas Jeda: <strong id="silence-val">0.03</strong></label>
+            <input type="range" id="silence-threshold" min="0.008" max="0.09" step="0.004" value="0.03" />
+          </div>
+          <button class="btn btn-secondary btn-sm hidden" id="btn-resplit-audio">✂️ Pecah Ulang Audio</button>
+        </div>
+        <div id="full-waveform-wrap" class="waveform-wrap hidden">
+          <canvas id="full-waveform-canvas" width="900" height="110"></canvas>
+          <div id="split-status-text" class="muted small"></div>
+        </div>
+      </div>
+
+      <!-- Per-Line Dubbing Cards -->
+      <div class="section-subhead">
+        <h4>🎧 Dubbing Per Baris Dialog (Bisa Rekam Langsung di HP / Upload / Preview TTS)</h4>
+        <button class="btn btn-ghost btn-sm" id="btn-tts-all-preview">🤖 Tes Dengar Semua (TTS Gratis)</button>
+      </div>
+      <div id="dubbing-lines-list" class="dubbing-list"></div>
+
+      <div class="sticky-footer-bar">
+        <button class="btn btn-secondary" data-goto="2">← Kembali ke Naskah</button>
+        <button class="btn btn-primary btn-lg" id="btn-dub-next">Lanjut ke Image per Scene →</button>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- HALAMAN 4: STORYBOARD & IMAGE PER SCENE               -->
+    <!-- ===================================================== -->
+    <section id="page-4" class="page">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">LANGKAH 3 DARI 5</span>
+          <h2>Storyboard & Generate Image per Scene</h2>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-apply-warkop-all">🏠 Set Semua ke Latar Kedai Kopi</button>
+      </div>
+      <p class="muted intro-note">Pastikan gambar, latar, dan adegan tiap kartu scene (termasuk Scene 0 Bumper) sudah cocok dengan dialog sebelum masuk ke tahap animasi video.</p>
+
+      <div id="storyboard-cards-list" class="storyboard-grid"></div>
+
+      <div class="sticky-footer-bar">
+        <button class="btn btn-secondary" data-goto="3">← Kembali ke Dubbing</button>
+        <button class="btn btn-primary btn-lg" id="btn-storyboard-next">Semua Image OK → Lanjut ke Animasi Video →</button>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- HALAMAN 5: ANIMASI & SYNC PER SCENE → RENDER ALL      -->
+    <!-- ===================================================== -->
+    <section id="page-5" class="page">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">LANGKAH 4 DARI 5</span>
+          <h2>Animasi 2D, Lip-Sync & Preview per Scene</h2>
+        </div>
+      </div>
+
+      <div class="animate-workspace">
+        <!-- Sticky 9:16 Live Stage Preview -->
+        <div class="stage-column">
+          <div class="phone-frame">
+            <canvas id="stage-canvas" width="540" height="960"></canvas>
+            <div class="stage-badge" id="stage-scene-label">Scene 0 · Bumper</div>
+          </div>
+          <div class="stage-controls">
+            <button class="btn btn-secondary" id="btn-play-active-scene">▶️ Play Scene Ini</button>
+            <button class="btn btn-secondary" id="btn-play-all-preview">⏩ Preview Full</button>
+            <button class="btn btn-ghost" id="btn-stop-preview">⏹ Stop</button>
+          </div>
+        </div>
+
+        <!-- Per-Scene Animation Cards -->
+        <div class="scene-anim-column">
+          <div class="section-subhead">
+            <h4>🎛️ Pengaturan Gerak, Ekspresi & Lip-Sync per Scene</h4>
+            <span class="muted small">Tap kartu untuk preview & ubah gerakan</span>
+          </div>
+          <div id="animate-scene-list" class="anim-cards-list"></div>
+        </div>
+      </div>
+
+      <!-- Render Progress Modal/Bar -->
+      <div id="render-progress-box" class="panel render-box hidden">
+        <h3 id="render-status-title">🎬 Sedang Merender Video MP4 (9:16)...</h3>
+        <div class="progress-track lg"><div class="progress-fill" id="render-progress-bar" style="width: 0%"></div></div>
+        <p class="muted small" id="render-status-detail">Menyiapkan Bumper Scene 0 dan menyinkronkan audio...</p>
+      </div>
+
+      <div class="sticky-footer-bar">
+        <button class="btn btn-secondary" data-goto="4">← Kembali ke Image Scene</button>
+        <button class="btn btn-primary btn-lg" id="btn-render-all-video">🎬 Render All Video (MP4 9:16) →</button>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- HALAMAN 6: FINAL PREVIEW, GOOGLE DRIVE & YOUTUBE      -->
+    <!-- ===================================================== -->
+    <section id="page-6" class="page">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow">LANGKAH 5 DARI 5 — SELESAI!</span>
+          <h2>Preview Video Matang & Publish</h2>
+        </div>
+      </div>
+
+      <div class="publish-layout">
+        <!-- Mature Video Player -->
+        <div class="publish-video-col">
+          <div class="phone-frame">
+            <video id="final-video-player" controls playsinline></video>
+          </div>
+          <div class="final-actions-stack">
+            <button class="btn btn-primary btn-lg full-w" id="btn-upload-youtube">▶️ Upload Langsung ke YouTube Shorts</button>
+            <button class="btn btn-emerald btn-lg full-w" id="btn-save-drive-mp4">☁️ Simpan MP4 ke Google Drive (Auto-Cleanup)</button>
+            <a class="btn btn-secondary full-w" id="btn-download-mp4" href="#" download>📥 Download MP4 (Untuk TikTok / IG Reels)</a>
+          </div>
+          <div id="publish-result-log" class="alert-success hidden"></div>
+        </div>
+
+        <!-- YouTube Ready-to-Publish Metadata & Thumbnail -->
+        <div class="publish-meta-col">
+          <div class="panel">
+            <h3>📺 Paket YouTube Shorts (Siap Upload Tanpa Edit Lagi)</h3>
+            <div class="thumb-preview-row">
+              <canvas id="yt-thumb-canvas" width="360" height="640" class="thumb-mini"></canvas>
+              <div class="thumb-meta">
+                <div class="field">
+                  <label for="pub-yt-title">Judul Clickbait YouTube</label>
+                  <input type="text" id="pub-yt-title" />
+                </div>
+                <div class="field">
+                  <label for="pub-yt-privacy">Privasi Upload YouTube</label>
+                  <select id="pub-yt-privacy">
+                    <option value="unlisted">Unlisted (Cek dulu sebelum publik)</option>
+                    <option value="private">Private</option>
+                    <option value="public">Public (Langsung Tayang)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pub-yt-desc">Deskripsi + Hashtag</label>
+              <textarea id="pub-yt-desc" rows="5"></textarea>
+            </div>
+            <div class="field">
+              <label for="pub-yt-tags">Hashtag / Tags</label>
+              <input type="text" id="pub-yt-tags" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>☁️ Info Sinkronisasi Cloud</h3>
+            <ul class="info-list">
+              <li><strong>Folder Google Drive:</strong> <code>Generate Vidio AI / PUNAKAWAN REBORN / videos</code></li>
+              <li><strong>Auto-Cleanup MP4:</strong> Otomatis hapus MP4 terlama saat melebihi <strong id="pub-max-mp4">10</strong> video.</li>
+              <li><strong>Arsip Permanen:</strong> Judul, tema, naskah & alur cerita tersimpan selamanya di <code>episodes_index.json</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="sticky-footer-bar">
+        <button class="btn btn-secondary" data-goto="5">← Edit Animasi</button>
+        <button class="btn btn-secondary" data-goto="1">🏠 Kembali ke Dashboard</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Character Bible -->
+  <div id="modal-bible" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🎭 Character Bible — Punakawan Reborn</h3>
+        <button class="btn-icon" data-close-modal="modal-bible">✕</button>
+      </div>
+      <div id="bible-content" class="bible-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings (Gemini Free API Key, Auto-Delete Limit, YouTube OAuth) -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ Pengaturan Studio (100% Free Stack)</h3>
+        <button class="btn-icon" data-close-modal="modal-settings">✕</button>
+      </div>
+      <div class="settings-form">
+        <div class="field">
+          <label for="set-gemini-key">🔑 Gemini API Key (Gratis dari aistudio.google.com)</label>
+          <input type="password" id="set-gemini-key" placeholder="AIzaSy... (opsional — kosongkan untuk mode template bawaan)" />
+          <small class="muted">Disimpan lokal di browser lo. Dipakai untuk generate 3 versi naskah komedi satir penuh via Gemini Free Tier.</small>
+        </div>
+        <div class="field">
+          <label for="set-max-videos">🧹 Batas Auto-Delete MP4 di Google Drive</label>
+          <select id="set-max-videos">
+            <option value="10">10 Video MP4 (Hapus terlama otomatis)</option>
+            <option value="15">15 Video MP4 (Hapus terlama otomatis)</option>
+            <option value="20">20 Video MP4</option>
+          </select>
+          <small class="muted">Judul, tema, naskah, dan jalan cerita TIDAK pernah dihapus—hanya file MP4 terlama.</small>
+        </div>
+        <div class="field">
+          <label for="set-yt-token">▶️ YouTube OAuth Access Token (Opsional — untuk Direct Upload Live)</label>
+          <input type="password" id="set-yt-token" placeholder="ya29... (kosongkan untuk mode simulasi status)" />
+          <small class="muted">Dengan token YouTube Data API v3, video langsung meluncur ke channel YouTube lo tanpa download ke HP.</small>
+        </div>
+        <div class="actions-right">
+          <button class="btn btn-primary" id="btn-save-settings">💾 Simpan Pengaturan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/dubbing.js"></script>
+  <script src="/js/storyboard.js"></script>
+  <script src="/js/animator.js"></script>
+</body>
+</html>

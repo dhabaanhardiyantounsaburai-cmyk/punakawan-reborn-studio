@@ -1,0 +1,117 @@
+{
+  "project": "PUNAKAWAN REBORN",
+  "drive_folders": {
+    "root_id": "1u06cmFGnpG0O8Q9uEQoFFBs2A5eRinfw",
+    "project_id": "1DORhNVcvtmQKUkc4b16B1rlJm5pcvx6-",
+    "index_file_id": "1kHimCBUuyLu9Pssesqqvg_H30txGqBoD",
+    "assets_id": "1LeDFE9eMcfyuQ4A-HZMWcv2NIFp-3YRy",
+    "videos_id": "151E22q_ijAFdeE4dONMynL7WPAxKbFqH"
+  },
+  "settings": {
+    "max_videos_in_drive": 10,
+    "default_aspect_ratio": "9:16",
+    "auto_cleanup_enabled": true
+  },
+  "episodes": [
+    {
+      "id": "ep-001-demo",
+      "episodeNumber": 1,
+      "title": "IHSG Anjlok! Petruk Mau Borong Saham 100 Juta, Malah Kena Skakmat Bagong!",
+      "bumperHook": "PETRUK MAU BELI SAHAM 100 JUTA?!",
+      "topic": "IHSG turun & saham gorengan",
+      "category": "Ekonomi",
+      "version": "v1_trio",
+      "createdAt": "2026-12-04T15:00:00+07:00",
+      "status": "draft",
+      "youtubeStatus": "not_uploaded",
+      "youtubeUrl": null,
+      "youtubeUploadedAt": null,
+      "driveVideoId": null,
+      "summary": "Petruk sok tahu mau borong saham tambang 100 juta saat IHSG anjlok, Gareng plin-plan ikut dukung, Bagong skakmat soal utang cepek & gorengan.",
+      "seo": {
+        "title": "IHSG Anjlok! Petruk Mau Borong Saham 100 Juta, Malah Kena Skakmat Bagong! #Shorts",
+        "description": "Obrolan satir di Kedai Kopi Kyai Semar! Petruk ngaku murid Warren Buffett mau borong saham 100 juta, Gareng langsung ikut-ikutan, tapi Bagong Ojol punya satu pertanyaan yang bikin hening satu warkop!\n\nSubscribe untuk episode Punakawan Reborn selanjutnya!",
+        "hashtags": ["#Shorts", "#PunakawanReborn", "#KomediSatir", "#IHSG", "#KedaiKopiKyaiSemar"]
+      },
+      "scenes": [
+        {
+          "sceneNumber": 0,
+          "type": "bumper",
+          "speaker": "Narrator",
+          "emotion": "excited",
+          "text": "EPISODE #01 — PETRUK MAU BELI SAHAM 100 JUTA?!",
+          "background": "/assets/backgrounds/kedai_kopi_full_cast.jpg",
+          "imagePrompt": "Bumper pembuka komedi 2D Kedai Kopi Kyai Semar dengan judul clickbait besar",
+          "camera": "zoom_in",
+          "duration": 2.0
+        },
+        {
+          "sceneNumber": 1,
+          "type": "dialog",
+          "speaker": "Petruk",
+          "emotion": "smug",
+          "text": "Lu orang pada tau gak IHSG lagi turun nih bro. Kesempatan emas nih gua borong saham, mumpung murah.",
+          "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
+          "imagePrompt": "2D cartoon Petruk pakai hoodie hitam pegang HP pamer grafik saham di Kedai Kopi Kyai Semar, ekspresi sok pintar",
+          "camera": "focus_speaker",
+          "duration": 4.5
+        },
+        {
+          "sceneNumber": 2,
+          "type": "dialog",
+          "speaker": "Gareng",
+          "emotion": "worried",
+          "text": "Eh bener banget truk, tapi ati-ati loh kalau mau borong saham. Jangan saham gorengan yang lu beli.",
+          "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
+          "imagePrompt": "2D cartoon Gareng berseragam honorer khaki pakai kupluk coklat ekspresi cemas mengingatkan Petruk di warkop",
+          "camera": "focus_speaker",
+          "duration": 4.2
+        },
+        {
+          "sceneNumber": 3,
+          "type": "dialog",
+          "speaker": "Petruk",
+          "emotion": "bragging",
+          "text": "Tenang aja Reng, gua udah belajar saham langsung dari Warren Buffett. Bahkan sebelum Indonesia merdeka gua udah belajar saham.",
+          "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
+          "imagePrompt": "2D cartoon Petruk membanggakan diri sambil angkat dagu di Kedai Kopi Kyai Semar",
+          "camera": "zoom_in",
+          "duration": 5.0
+        },
+        {
+          "sceneNumber": 4,
+          "type": "dialog",
+          "speaker": "Gareng",
+          "emotion": "excited",
+          "text": "Eh seriusan Truk? Kalo gitu gua dukung deh keputusan lu. Rencana lu mau beli saham apaan truk? Nanti gua ikut investasi deh.",
+          "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
+          "imagePrompt": "2D cartoon Gareng mendadak semangat mata berbinar plin-plan mendukung Petruk di warkop",
+          "camera": "focus_speaker",
+          "duration": 5.2
+        },
+        {
+          "sceneNumber": 5,
+          "type": "dialog",
+          "speaker": "Petruk",
+          "emotion": "mocking",
+          "text": "Bagong mana ngerti ginian reng? Dia mah taunya saham Gorengan aja. Hahahaa...",
+          "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
+          "imagePrompt": "2D cartoon Petruk tertawa meremehkan sambil menunjuk Bagong di Kedai Kopi Kyai Semar",
+          "camera": "wide_warkop",
+          "duration": 3.8
+        },
+        {
+          "sceneNumber": 6,
+          "type": "dialog",
+          "speaker": "Bagong",
+          "emotion": "deadpan",
+          "text": "Iya gua memang gak paham kaya gituan. Yang gua tau gorengan sama kopi yang kalian makan selama ini selalu gua yang bayarin. Oh iya Truk, sebelum lu borong saham 100 juta, balikin utang lu cepek kemaren bisa?",
+          "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
+          "imagePrompt": "2D cartoon Bagong pakai jaket ojol hijau ekspresi datar menohok sambil menatap tajam Petruk, punchline komedi",
+          "camera": "punchline_shake",
+          "duration": 7.5
+        }
+      ]
+    }
+  ]
+}
