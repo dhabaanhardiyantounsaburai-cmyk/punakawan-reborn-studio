@@ -519,74 +519,94 @@ app.post("/api/generate-scripts", async (req, res) => {
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const prompt = `Kamu adalah penulis skenario komedi satir Indonesia kelas atas untuk serial pendek "PUNAKAWAN REBORN" di Kedai Kopi Kyai Semar (format TikTok/YouTube Shorts 30-55 detik).
+    const prompt = `Kamu adalah penulis skenario komedi satir Indonesia kelas atas (level stand-up comedy & animasi satir viral) untuk serial pendek "PUNAKAWAN REBORN" di Kedai Kopi Kyai Semar (format TikTok/YouTube Shorts 40-60 detik).
 
 CHARACTER BIBLE:
 ${JSON.stringify(CHARACTER_BIBLE.characters, null, 2)}
 
-CONTOH GAYA KOMEDI & RITME WAJIB:
-${CHARACTER_BIBLE.fewShotExamples}
+ATURAN WAJIB BIAR TIDAK MONOTON & BIKIN PENONTON NGAKAK:
+1. DILARANG KERAS mengulang joke "bayarin kopi/gorengan" atau "utang cepek"! Itu HANYA contoh lama. Punchline Bagong WAJIB 100% BARU, CERDAS, dan MENOHOK langsung sesuai topik "${topic.trim()}"!
+2. VARIASI PEMBUKAAN: Jangan selalu dimulai dengan "Eh lu tau gak berita X". Mulai secara natural & beragam (misal: Petruk lagi pamer sesuatu yang absurd, Gareng panik liat HP, Bagong baru turun dari motor ojol sambil ngeluh, atau Figuran masuk bikin heboh).
+3. PANJANG DIALOG: Setiap versi WAJIB berisi 9 sampai 12 baris dialog (di luar Scene 0 Bumper) dengan tektokan cepat, natural bahasa tongkrongan Indonesia (gua/lu, Truk, Reng, Gong), dan eskalasi komedi yang makin absurd sebelum diskakmat Bagong!
+4. PERBEDAAN NYATA ANTAR 3 VERSI: Ketiga versi harus punya alur & punchline yang BERBEDA, bukan copy-paste dengan tambahan 1 baris!
 
 DAFTAR EPISODE LAMA (DILARANG MENGULANG PREMISE/JOKE YANG SAMA):
 ${pastTopics || "(Belum ada episode lama)"}
 
-TUGAS:
-Buat naskah komedi satir Bahasa Indonesia yang LUWES, LUCU, NYELEKIT, dan NATURAL (bahasa tongkrongan warkop Indonesia: gua/lu, Truk, Reng, Gong) untuk topik:
-"${topic.trim()}" (Kategori: ${category || "Umum"}, Episode #${nextEpNum}).
-Setiap versi WAJIB berisi 9 sampai 13 baris dialog (di luar Scene 0 Bumper) agar ritme setup → kompor plin-plan → counter punchline Bagong terasa hidup seperti contoh IHSG dan Wapres di atas!
+TOPIK EPISODE #${nextEpNum} (Kategori: ${category || "Umum"}):
+"${topic.trim()}"
 
-WAJIB menghasilkan 3 VERSI sekaligus dalam JSON murni (tanpa markdown codefence):
-1. "v1_trio": Hanya Petruk (pembuka sok tau), Gareng (kompor plin-plan), Bagong (punchline pamungkas).
-2. "v2_semar": Petruk, Gareng, Bagong, ditutup oleh Kyai Semar (nasihat bijak tapi satir tajam).
-3. "v3_figuran": Petruk, Gareng, Bagong + 1 karakter "Figuran" (misal cewek pelanggan warkop / customer ojol / tukang parkir) sebagai pemanis cerita.
+Keluarkan JSON murni (tanpa markdown codefence) dengan 3 key: "v1_trio" (Petruk, Gareng, Bagong), "v2_semar" (Petruk, Gareng, Bagong + penutup bijak-satir Kyai Semar), dan "v3_figuran" (Petruk, Gareng, Bagong + 1 karakter Figuran pemanis cerita).
 
-Setiap versi WAJIB memiliki struktur JSON persis seperti ini:
+Struktur tiap versi:
 {
-  "v1_trio": {
-    "label": "Versi 1 — Trio Warkop (Petruk, Gareng, Bagong)",
-    "title": "Judul clickbait YouTube/TikTok yang bikin penasaran",
-    "bumperHook": "TEKS HOOK SINGKAT MAX 7 KATA HURUF KAPITAL",
-    "summary": "Ringkasan 1 kalimat untuk arsip anti-duplikat",
-    "seo": {
-      "title": "Judul YouTube Shorts clickbait + #Shorts",
-      "description": "Deskripsi YouTube siap upload tanpa perlu edit lagi",
-      "hashtags": ["#Shorts", "#PunakawanReborn", "#KomediSatir", "#TopikRelevan"]
-    },
-    "scenes": [
-      {
-        "sceneNumber": 0,
-        "type": "bumper",
-        "speaker": "Narrator",
-        "emotion": "excited",
-        "text": "EPISODE #${String(nextEpNum).padStart(2, "0")} — TEKS HOOK",
-        "background": "/assets/backgrounds/kedai_kopi_full_cast.jpg",
-        "imagePrompt": "Deskripsi prompt gambar 2D cartoon Kedai Kopi Kyai Semar untuk bumper",
-        "camera": "zoom_in",
-        "duration": 2.0
-      },
-      {
-        "sceneNumber": 1,
-        "type": "dialog",
-        "speaker": "Petruk | Gareng | Bagong | Semar | Figuran",
-        "emotion": "smug | bragging | mocking | worried | excited | deadpan | wise | cheerful",
-        "text": "Dialog natural Indonesia",
-        "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
-        "imagePrompt": "Prompt detail 2D cartoon scene ini dalam bahasa Inggris/Indonesia",
-        "camera": "focus_speaker | wide_warkop | zoom_in | punchline_shake",
-        "duration": 4.5
-      }
-    ]
+  "label": "Nama versi",
+  "title": "Judul clickbait segar & bikin penasaran",
+  "bumperHook": "TEKS HOOK SINGKAT MAX 6 KATA HURUF KAPITAL",
+  "summary": "Ringkasan 1 kalimat",
+  "seo": {
+    "title": "Judul YouTube Shorts clickbait + #Shorts",
+    "description": "Deskripsi YouTube siap upload tanpa edit lagi",
+    "hashtags": ["#Shorts", "#PunakawanReborn", "#KomediSatir", "#TopikRelevan"]
   },
-  "v2_semar": { ... },
-  "v3_figuran": { ... }
+  "scenes": [
+    {
+      "sceneNumber": 0,
+      "type": "bumper",
+      "speaker": "Narrator",
+      "emotion": "excited",
+      "text": "EPISODE #${String(nextEpNum).padStart(2, "0")} — TEKS HOOK",
+      "background": "/assets/backgrounds/kedai_kopi_full_cast.jpg",
+      "imagePrompt": "Prompt 2D cartoon bumper Kedai Kopi Kyai Semar",
+      "camera": "zoom_in",
+      "duration": 2.0
+    },
+    {
+      "sceneNumber": 1,
+      "type": "dialog",
+      "speaker": "Petruk | Gareng | Bagong | Semar | Figuran",
+      "emotion": "smug | bragging | mocking | worried | excited | deadpan | wise | cheerful | panicked",
+      "text": "Dialog natural Indonesia",
+      "background": "/assets/backgrounds/kedai_kopi_semar.jpg",
+      "imagePrompt": "Prompt detail 2D cartoon adegan ini (bisa di warkop, jalanan ojol, kantor, mall, dll sesuai cerita)",
+      "camera": "focus_speaker | wide_warkop | zoom_in | punchline_shake | parallax_motor",
+      "duration": 4.2
+    }
+  ]
 }`;
+
+    // Support Groq Free API key (gsk_...) automatically if user provides one
+    if (apiKey.startsWith("gsk_")) {
+      const gResp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          response_format: { type: "json_object" },
+          temperature: 0.9,
+          messages: [{ role: "user", content: prompt }],
+        }),
+        signal: AbortSignal.timeout(45000),
+      });
+      const gJson = await gResp.json();
+      if (!gResp.ok) throw new Error(gJson?.error?.message || `Groq HTTP ${gResp.status}`);
+      const parsed = JSON.parse(gJson.choices[0].message.content);
+      return res.json({
+        mode: "gemini_ai",
+        modelUsed: "Groq Llama 3.3 70B",
+        episodeNumber: nextEpNum,
+        versions: parsed,
+      });
+    }
 
     const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
     const endpointsToTry = [
       (m) => ({
         label: `AI Studio (${m})`,
-        url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
@@ -601,16 +621,22 @@ Setiap versi WAJIB memiliki struktur JSON persis seperti ini:
       }),
     ];
 
-    const payload = {
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.9,
-      },
-    };
-
     let lastErr = null;
     for (const modelName of modelsToTry) {
+      const genConfig = {
+        responseMimeType: "application/json",
+        temperature: 0.95,
+      };
+      // Disable thinking delay on 2.5-flash so response returns in ~3 seconds instead of timing out!
+      if (modelName.includes("2.5")) {
+        genConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: genConfig,
+      };
+
       for (const buildEp of endpointsToTry) {
         const ep = buildEp(modelName);
         try {
@@ -649,7 +675,7 @@ Setiap versi WAJIB memiliki struktur JSON persis seperti ini:
       mode: "builtin_fallback_after_error",
       episodeNumber: nextEpNum,
       versions,
-      warning: `⚠️ Gemini API error (${String(err.message).slice(0, 180)}). Sementara memakai template bawaan.`,
+      warning: `⚠️ AI GAGAL DIPANGGIL — Masih pakai template bawaan 6 baris! Detail error: ${String(err.message).slice(0, 220)}`,
     });
   }
 });

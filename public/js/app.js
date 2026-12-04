@@ -280,10 +280,14 @@ async function generate3Versions() {
     StudioState.currentCategory = category;
     StudioState.selectedVersionKey = "v1_trio";
 
-    document.getElementById("script-gen-note").textContent =
-      data.mode === "gemini_ai"
-        ? "✅ Dihasilkan oleh Gemini AI (Free Tier) berdasarkan Character Bible Punakawan Reborn!"
-        : data.warning || data.note || "Pilih versi terbaik dan edit dialog sesuai selera lo.";
+    const noteEl = document.getElementById("script-gen-note");
+    if (data.mode === "gemini_ai") {
+      noteEl.className = "alert-success";
+      noteEl.textContent = `✅ Dihasilkan oleh AI (${data.modelUsed || "Gemini"}) — 3 Versi Naskah Fresh & Non-Monoton!`;
+    } else {
+      noteEl.className = "alert-warn";
+      noteEl.textContent = data.warning || data.note || "⚠️ Mode Template Bawaan (6 baris). Masukkan Gemini / Groq API Key di ⚙️ Settings.";
+    }
 
     document.getElementById("scripts-result-panel").classList.remove("hidden");
     renderSelectedVersionEditor();
